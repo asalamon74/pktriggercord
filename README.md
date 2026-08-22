@@ -64,3 +64,12 @@ the camera.
 You can find more info about the project at http://pktriggercord.melda.info
 
 More info about the Pentax SCSI protocol can be found here: https://github.com/asalamon74/pktriggercord/blob/master/pentax_scsi_protocol.md
+
+## Related software
+
+This program is based on [PKRemote for Linux](http://pkremote.sourceforge.net/) and
+[PKRemote for Windows](https://sites.google.com/a/pentax.org.pl/tomaszkos/en/pkremote-for-windows) programs.
+
+CPP port of the program: https://github.com/richromano/PKTriggerCPP
+
+Windows tethering for K200D (Using C# port of PkTriggerCord): https://github.com/gvikiev/K-Lab-Open
