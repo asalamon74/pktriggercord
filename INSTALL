@@ -15,3 +15,9 @@ just use --debug switch
 To crosscompile the Windows version:
 
 ARCH=Win32 make dist
+
+To compile the Android port:
+
+make androidclean android
+
+It requires Java 17
