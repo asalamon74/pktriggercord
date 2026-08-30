@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build-linux:
+    name: Linux Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk2.0-dev groff
+
+      - name: Build Linux CLI and GUI
+        run: make
+
+      - name: Test CLI execution
+        run: ./pktriggercord-cli --version
+
+      - name: Build source package
+        run: make srczip
+
+      - name: Upload Linux binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-binaries
+          path: |
+            pktriggercord-cli
+            pktriggercord
+            pkTriggerCord-*.src.tar.gz
+
+  build-windows:
+    name: Windows Cross-Compilation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies and Wine
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-i686 binutils-mingw-w64-i686 groff zip wine wine32 wine64
+
+      - name: Build Windows distribution
+        run: make ARCH=Win32 dist
+
+      - name: Test Windows CLI execution via Wine
+        run: |
+          mkdir -p windows_test
+          cd windows_test
+          unzip ../pktriggercord-*-win.zip
+          wine ./pktriggercord-cli.exe --version
+          cd ..
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-package
+          path: pktriggercord-*-win.zip
+
+  build-android:
+    name: Android APK Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Build Android APK
+        run: make android
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: "*.apk"
+
+  astyle-check:
+    name: Code Formatting (astyle)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install astyle
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y astyle
+
+      - name: Run astyle
+        run: make astyle
+
+      - name: Verify formatting
+        run: |
+          if ! git diff --exit-code; then
+            echo "Code formatting error. Please run 'make astyle' to format your code."
+            exit 1
+          fi
